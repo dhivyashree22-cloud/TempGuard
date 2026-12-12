@@ -107,6 +107,38 @@ export default function App() {
     }
   }, [history]);
 
+  // Fetch live sensor readings from Vercel /api/latest every 5 seconds
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchLiveReadings = async () => {
+      try {
+        const res = await fetch('/api/latest');
+        if (!res.ok) return;
+        const data = await res.json();
+
+        if (isMounted && data?.success && Array.isArray(data.history) && data.history.length > 0) {
+          const formatted: TemperatureReading[] = data.history.map((item: any, idx: number) => ({
+            id: item.id || `live-${idx}`,
+            timestamp: item.receivedAt || item.timestamp || new Date().toISOString(),
+            temperature: Number(item.temperatureC ?? item.temperature ?? 0),
+          }));
+          setActiveReadings(formatted);
+          setActiveScenarioName('Live Wokwi ESP32 Sensor (tempguard_01)');
+        }
+      } catch (err) {
+        console.warn('Failed to fetch live readings:', err);
+      }
+    };
+
+    fetchLiveReadings();
+    const interval = setInterval(fetchLiveReadings, 5000);
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
+  }, []);
+
   // Pure deterministic analysis result derived from current readings & active profile
   const analysisResult: AnalysisResult = useMemo(() => {
     return analyzeTemperatureSeries(
