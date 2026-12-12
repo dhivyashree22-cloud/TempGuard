@@ -120,7 +120,7 @@ export default function App() {
         if (isMounted && data?.success && Array.isArray(data.history) && data.history.length > 0) {
           const formatted: TemperatureReading[] = data.history.map((item: any, idx: number) => ({
             id: item.id || `live-${idx}`,
-            timestamp: item.receivedAt || item.timestamp || new Date().toISOString(),
+            timestamp: typeof item.receivedAt === 'number' ? new Date(item.receivedAt).toISOString() : String(item.receivedAt || item.timestamp || new Date().toISOString()),
             temperature: Number(item.temperatureC ?? item.temperature ?? 0),
           }));
           setActiveReadings(formatted);
