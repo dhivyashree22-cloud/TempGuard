@@ -118,11 +118,16 @@ export default function App() {
         const data = await res.json();
 
         if (isMounted && data?.success && Array.isArray(data.history) && data.history.length > 0) {
-          const formatted: TemperatureReading[] = data.history.map((item: any, idx: number) => ({
-            id: item.id || `live-${idx}`,
-            timestamp: typeof item.receivedAt === 'number' ? new Date(item.receivedAt).toISOString() : String(item.receivedAt || item.timestamp || new Date().toISOString()),
-            temperature: Number(item.temperatureC ?? item.temperature ?? 0),
-          }));
+          const formatted: TemperatureReading[] = data.history.map((item: any, idx: number) => {
+  const tsMs = typeof item.receivedAt === 'number' ? item.receivedAt : Date.now();
+  return {
+    id: item.id || `live-${idx}`,
+    timestamp: new Date(tsMs).toISOString(),
+    timestampMs: tsMs,
+    temperature: Number(item.temperatureC ?? item.temperature ?? 0),
+    isValid: true,
+  };
+});
           setActiveReadings(formatted);
           setActiveScenarioName('Live Wokwi ESP32 Sensor (tempguard_01)');
         }
@@ -145,7 +150,7 @@ export default function App() {
       activeReadings,
       selectedProfile,
       activeScenarioName,
-      10
+      0.1
     );
   }, [activeReadings, selectedProfile, activeScenarioName]);
 
