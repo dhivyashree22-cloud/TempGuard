@@ -183,7 +183,13 @@ export default function App() {
     showToast('Synthesized new simulated dataset with random variance.');
   }, [showToast]);
 
-  const handleResetDemo = useCallback(() => {
+ const handleResetDemo = useCallback(async () => {
+    try {
+      await fetch('/api/latest', { method: 'DELETE' });
+    } catch (e) {
+      console.error('Failed to reset API history:', e);
+    }
+    localStorage.removeItem(STORAGE_KEY_HISTORY);
     handleLoadScenario('normal');
     setSelectedProfileId(profiles[0].id);
     setSelectedEventId(null);
